@@ -1,0 +1,32 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: flutter_auth
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+
+  api:
+    build: .
+    depends_on:
+      - postgres
+    environment:
+      PORT: 4000
+      DATABASE_URL: jdbc:postgresql://postgres:5432/flutter_auth
+      DATABASE_USERNAME: postgres
+      DATABASE_PASSWORD: postgres
+      JWT_ACCESS_SECRET: replace-with-a-long-random-access-secret-12345
+      JWT_REFRESH_SECRET: replace-with-a-long-random-refresh-secret-12345
+      JWT_ACCESS_EXPIRES_IN: 15m
+      JWT_REFRESH_EXPIRES_IN: 7d
+      OTP_EXPIRES_IN_MINUTES: 5
+      OTP_MAX_ATTEMPTS: 5
+    ports:
+      - "4000:4000"
+
+volumes:
+  postgres-data:
